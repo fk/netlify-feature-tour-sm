@@ -58,7 +58,7 @@ const { title, description, home = false } = Astro.props;
     }
 
     body {
-      background-color: red;
+      background-color: var(--white);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -98,7 +98,7 @@ const { title, description, home = false } = Astro.props;
 
     .heading {
       color: var(--heading);
-      font-size: 2.5rem;
+      font-size: 1.25rem;
       margin: 0;
       text-align: center;
     }
@@ -120,14 +120,11 @@ const { title, description, home = false } = Astro.props;
     }
 
     .heart {
+      background: url('/images/netliheart.png') center / contain no-repeat;
       display: inline-block;
+      height: 1.1rem;
       vertical-align: top;
       width: 1.1rem;
-    }
-
-    .heart img {
-      display: block;
-      width: 100%;
     }
   </style>
 </head>
@@ -152,12 +149,7 @@ const { title, description, home = false } = Astro.props;
   <footer class="footer">
     <a href="https://www.netlify.com/?utm_source=github&utm_medium=feature-tour-repo&utm_campaign=devex-jl">
       created with
-      <span class="heart" role="img" aria-label="love">
-        <img
-          src="https://res.cloudinary.com/jlengstorf/image/upload/f_auto,q_auto,w_50/v1596146333/netlify/netliheart.png"
-          alt="a heart with the Netlify logo pattern in it"
-        />
-      </span>
+      <span class="heart" role="img" aria-label="love"></span>
       by the Netlify team
     </a>
   </footer>

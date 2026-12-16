@@ -1,20 +1,23 @@
-import { readFileSync, writeFileSync } from 'fs';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const astroRequire = createRequire(require.resolve('astro/package.json'));
+const snowpackRequire = createRequire(astroRequire.resolve('snowpack/package.json'));
+const filePath = join(
+  dirname(snowpackRequire.resolve('esinstall')),
+  'rollup-plugins',
+  'rollup-plugin-wrap-install-targets.js'
+);
 
-const filePath = resolve(__dirname, 'node_modules/astro/dist/internal/element-registry.js');
+const originalProbe = "JSON.stringify(Object.keys(require('${normalizedFileName}')))";
+const patchedProbe = "const loadedModule = require('${normalizedFileName}'); JSON.stringify(require('node:util').types.isModuleNamespaceObject(loadedModule) ? [] : Object.keys(loadedModule))";
+const source = readFileSync(filePath, 'utf8');
 
-try {
-  let content = readFileSync(filePath, 'utf8');
-  if (!content.includes('export default')) {
-    content = content.replace(
-      'export {\n  AstroElementRegistry\n};',
-      'export {\n  AstroElementRegistry\n};\nexport default AstroElementRegistry;'
-    );
-    writeFileSync(filePath, content, 'utf8');
+if (!source.includes(patchedProbe)) {
+  if (!source.includes(originalProbe)) {
+    throw new Error('Could not locate the legacy Snowpack export probe.');
   }
-} catch (e) {
-  // Silently skip if file not found (e.g., during initial install)
+  writeFileSync(filePath, source.replace(originalProbe, patchedProbe));
 }
